@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Push us-west-2 AMAZON rawhello scan chunks (8 IP/msg) to CF Queues from GHA (Azure egress)."""
-import json, ssl, http.client, time, threading, queue, argparse, sys, urllib.request, ipaddress, bisect
+import json, base64, ssl, http.client, time, threading, queue, argparse, sys, urllib.request, ipaddress, bisect
 
 HDR_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36"
 
@@ -8,7 +8,8 @@ def load_accts(path):
     accts = json.load(open(path))
     qs = []; tok = {}
     for a in accts:
-        tok[a["name"]] = (a["aid"], a["token"])
+        tk = a.get("token") or base64.b64decode(a["token_b64"]).decode()
+        tok[a["name"]] = (a["aid"], tk)
         for qn, qid in sorted(a["queues"].items()):
             qs.append((a["name"], qn, qid))
     return qs, tok
