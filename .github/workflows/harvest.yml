@@ -1,0 +1,27 @@
+name: harvest
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        default: '5'
+permissions:
+  contents: write
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: harvest
+        env:
+          MINUTES: ${{ inputs.minutes }}
+          RR_TOKEN: ${{ vars.RR_TOKEN }}
+        run: python3 harvest.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harvest-${{ github.run_id }}
+          path: |
+            out/
+            harvest_final.json
+          if-no-files-found: ignore
